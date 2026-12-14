@@ -1,0 +1,134 @@
+
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dream Shopping</title>
+<style>
+body{margin:0;font-family:Arial;background:#f5f5f5}
+header{background:#673ab7;color:white;padding:20px}
+input{padding:12px;width:90%;margin:8px 0}
+nav{background:white;padding:15px;display:flex;justify-content:space-around}
+nav a{color:#673ab7;text-decoration:none}
+.banner{background:#673ab7;color:white;padding:25px;margin:12px;border-radius:12px}
+.products{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:12px}
+.card{background:white;padding:12px;border-radius:10px}
+.photo{font-size:50px;text-align:center}
+.price{color:#673ab7;font-weight:bold}
+button{background:#673ab7;color:white;border:0;padding:12px;border-radius:7px;width:100%;margin-top:8px}
+.panel{background:white;padding:15px;margin:12px;border-radius:10px}
+</style>
+</head>
+<body>
+
+<header>
+<h2>🛍️ DREAM SHOPPING</h2>
+<p>आपकी अपनी ऑनलाइन शॉपिंग</p>
+<input id="search" placeholder="सामान खोजें..." oninput="showProducts()">
+</header>
+
+<nav>
+<a href="#home">Home</a>
+<a href="#products">Products</a>
+<a href="#cart">Cart 🛒 <span id="count">0</span></a>
+</nav>
+
+<div class="banner" id="home">
+<h2>Dream Shopping में आपका स्वागत है!</h2>
+<p>घर बैठे खरीदारी करें।</p>
+</div>
+
+<h3 style="padding-left:12px" id="products">हमारे प्रोडक्ट</h3>
+<div class="products" id="productList"></div>
+
+<h3 style="padding-left:12px" id="cart">आपका Cart</h3>
+<div class="panel">
+<div id="cartItems">Cart खाली है।</div>
+<h3 id="total">कुल: ₹0</h3>
+<button onclick="checkout()">ऑर्डर करें</button>
+</div>
+
+<div class="panel" id="checkout" style="display:none">
+<h3>डिलीवरी की जानकारी</h3>
+<input id="customer" placeholder="आपका नाम">
+<input id="phone" placeholder="मोबाइल नंबर">
+<input id="address" placeholder="पूरा पता">
+<input id="pin" placeholder="पिन कोड">
+<button onclick="placeOrder()">COD ऑर्डर सबमिट करें</button>
+<p id="message"></p>
+</div>
+
+<footer style="background:#222;color:white;text-align:center;padding:20px">
+<h3>DREAM SHOPPING</h3>
+<p>आपका भरोसा, हमारी पहचान।</p>
+</footer>
+
+<script>
+const products=[
+{id:1,name:"टी-शर्ट",price:399,emoji:"👕"},
+{id:2,name:"जूते",price:799,emoji:"👟"},
+{id:3,name:"घड़ी",price:599,emoji:"⌚"},
+{id:4,name:"बैग",price:499,emoji:"🎒"},
+{id:5,name:"मोबाइल",price:9999,emoji:"📱"},
+{id:6,name:"चश्मा",price:299,emoji:"🕶️"}
+];
+
+let cart=[];
+
+function showProducts(){
+let q=document.getElementById("search").value.toLowerCase();
+let list=products.filter(p=>p.name.toLowerCase().includes(q));
+document.getElementById("productList").innerHTML=list.map(p=>`
+<div class="card">
+<div class="photo">${p.emoji}</div>
+<h4>${p.name}</h4>
+<div class="price">₹${p.price}</div>
+<button onclick="addCart(${p.id})">Cart में डालें</button>
+</div>`).join("");
+}
+
+function addCart(id){
+let p=products.find(x=>x.id===id);
+let item=cart.find(x=>x.id===id);
+if(item)item.qty++;
+else cart.push({...p,qty:1});
+showCart();
+}
+
+function showCart(){
+let total=cart.reduce((s,p)=>s+p.price*p.qty,0);
+document.getElementById("count").innerText=
+cart.reduce((s,p)=>s+p.qty,0);
+document.getElementById("total").innerText="कुल: ₹"+total;
+document.getElementById("cartItems").innerHTML=cart.length?
+cart.map(p=>`${p.name} × ${p.qty} = ₹${p.price*p.qty}`).join("<br>"):
+"Cart खाली है।";
+}
+
+function checkout(){
+if(!cart.length){alert("पहले सामान Cart में डालें");return;}
+document.getElementById("checkout").style.display="block";
+document.getElementById("checkout").scrollIntoView();
+}
+
+function placeOrder(){
+let name=document.getElementById("customer").value.trim();
+let phone=document.getElementById("phone").value.trim();
+let address=document.getElementById("address").value.trim();
+let pin=document.getElementById("pin").value.trim();
+
+if(!name||!/^[6-9][0-9]{9}$/.test(phone)||!address||!/^[0-9]{6}$/.test(pin)){
+alert("सही नाम, मोबाइल, पता और पिन कोड भरें।");
+return;
+}
+
+document.getElementById("message").innerText=
+"डेमो ऑर्डर तैयार है। असली ऑर्डर के लिए सर्वर कनेक्शन जरूरी है।";
+}
+
+showProducts();
+showCart();
+</script>
+</body>
+</html>
