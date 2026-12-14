@@ -7,222 +7,251 @@
 <title>DREAM SHOPPING</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial;background:#f3f4f6;color:#222}
-header{background:#673ab7;color:white;text-align:center;padding:20px}
-nav{background:white;padding:10px;display:flex;gap:6px;justify-content:center;flex-wrap:wrap;position:sticky;top:0}
-button{background:#673ab7;color:white;border:0;padding:11px;border-radius:6px;cursor:pointer}
-nav button{background:#eee;color:#222}
-.container{max-width:1000px;margin:auto;padding:14px}
+body{margin:0;font-family:Arial,sans-serif;background:#f1f3f6;color:#222}
+header{background:#673ab7;color:white;padding:16px;text-align:center}
+header h1{margin:0;font-size:25px}
+header p{margin:5px 0 0;font-size:13px}
+.search{background:white;padding:12px}
+.search input{width:100%;padding:13px;border:1px solid #ddd;border-radius:8px;font-size:16px}
+nav{display:flex;overflow-x:auto;background:white;padding:9px;gap:7px;position:sticky;top:0;z-index:5}
+nav button{border:0;background:#eee;padding:11px 14px;border-radius:20px;white-space:nowrap}
+nav button.active{background:#673ab7;color:white}
+.banner{margin:12px;background:#673ab7;color:white;padding:22px;border-radius:12px}
+.banner h2{margin:0 0 8px}
+main{padding:12px}
 .page{display:none}
-.page.active{display:block}
-input,textarea,select{width:100%;padding:12px;margin:7px 0;border:1px solid #ccc;border-radius:6px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px}
-.card,.product{background:white;padding:13px;border-radius:9px;margin:10px 0;box-shadow:0 1px 5px #ddd}
-.product img{width:100%;height:140px;object-fit:contain}
-.price{color:#673ab7;font-weight:bold}
-.green{background:#16834a}
-.red{background:#c62828}
+.page.show{display:block}
+h3{margin:14px 0}
+.categories{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.cat{background:white;border-radius:9px;padding:12px 4px;text-align:center;border:0;font-size:12px}
+.cat span{font-size:24px;display:block;margin-bottom:5px}
+.products{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.product{background:white;border-radius:10px;overflow:hidden;box-shadow:0 2px 5px #ddd}
+.product img{width:100%;height:145px;object-fit:cover;background:#eee}
+.info{padding:10px}
+.product h4{margin:3px 0 8px;font-size:15px}
+.price{font-weight:bold;color:#673ab7;font-size:18px}
+.product button,.action{border:0;background:#673ab7;color:white;padding:11px;border-radius:6px;width:100%;margin-top:9px}
+.panel{background:white;padding:15px;border-radius:10px;margin-bottom:12px}
+input,select,textarea{width:100%;padding:12px;margin:7px 0;border:1px solid #ccc;border-radius:7px;font-size:15px}
+.item{display:flex;align-items:center;gap:10px;background:white;padding:10px;margin:8px 0;border-radius:8px}
+.item img{width:55px;height:55px;object-fit:cover;border-radius:6px}
+.item .details{flex:1;min-width:0}
 .small{font-size:12px;color:#666}
-footer{text-align:center;padding:20px;color:#777}
+footer{text-align:center;padding:20px;color:#666;font-size:13px}
 </style>
 </head>
 <body>
 
 <header>
-<h1>🛍️ DREAM SHOPPING</h1>
+<h1> DREAM SHOPPING </h1>
 <p>आपकी पसंद, हमारी जिम्मेदारी</p>
 </header>
 
+<div class="search">
+<input id="search" placeholder="🔍 सामान खोजें..." oninput="renderProducts()">
+</div>
+
 <nav>
-<button onclick="showPage('home')">Home</button>
-<button onclick="showPage('cart')">🛒 Cart (<span id="count">0</span>)</button>
-<button onclick="showPage('account')">Login</button>
-<button onclick="showPage('orders')">My Orders</button>
-<button onclick="showPage('seller')">Seller</button>
-<button onclick="showPage('admin')">Admin</button>
+<button class="active" onclick="showPage('home',this)">होम</button>
+<button onclick="showPage('cart',this)">🛒 कार्ट <span id="count">0</span></button>
+<button onclick="showPage('orders',this)">ऑर्डर</button>
+<button onclick="showPage('seller',this)">Seller</button>
+<button onclick="showPage('login',this)">लॉगिन</button>
+<button onclick="showPage('admin',this)">Admin</button>
 </nav>
 
-<div class="container">
+<main>
 
-<section id="home" class="page active">
-<h2>सभी सामान</h2>
-<input id="search" placeholder="सामान खोजें..." oninput="renderProducts()">
-<div id="products" class="grid"></div>
+<section id="home" class="page show">
+<div class="banner">
+<h2>Welcome to DREAM SHOPPING</h2>
+<p>हर दिन नई खरीदारी, शानदार कीमतों पर!</p>
+</div>
+
+<h3>कैटेगरी चुनें</h3>
+<div class="categories">
+<button class="cat" onclick="category('Fashion')"><span>👕</span>फैशन</button>
+<button class="cat" onclick="category('Electronics')"><span>📱</span>इलेक्ट्रॉनिक्स</button>
+<button class="cat" onclick="category('Home')"><span>🏠</span>होम</button>
+<button class="cat" onclick="category('Beauty')"><span>💄</span>ब्यूटी</button>
+</div>
+
+<h3 id="productHeading">लोकप्रिय सामान</h3>
+<div id="products" class="products"></div>
 </section>
 
 <section id="cart" class="page">
-<h2>आपका कार्ट</h2>
+<h3>आपका शॉपिंग कार्ट</h3>
 <div id="cartItems"></div>
-<div class="card">
+<div class="panel">
 <h3>कुल राशि: ₹<span id="total">0</span></h3>
-<button class="green" onclick="goCheckout()">खरीदारी करें</button>
+<button class="action" onclick="checkout()">खरीदारी करें</button>
 </div>
 </section>
 
-<section id="account" class="page">
-<h2>ग्राहक लॉगिन</h2>
-<div class="card">
-<input id="custName" placeholder="अपना नाम">
-<input id="custMobile" placeholder="10 अंकों का मोबाइल नंबर" maxlength="10">
-<button onclick="login()">लॉगिन / रजिस्टर</button>
-<p id="loginMsg"></p>
-<p class="small">यह डेमो लॉगिन है। सुरक्षित अकाउंट सिस्टम बाद में जुड़ेगा।</p>
-</div>
-<div class="card">
-<p id="customerInfo">अभी लॉगिन नहीं है।</p>
-<button class="red" onclick="logout()">लॉगआउट</button>
+<section id="login" class="page">
+<div class="panel">
+<h3>ग्राहक लॉगिन</h3>
+<input id="customerName" placeholder="अपना नाम लिखें">
+<input id="customerMobile" placeholder="मोबाइल नंबर" maxlength="10">
+<button class="action" onclick="login()">लॉगिन करें</button>
+<p class="small">यह डेमो लॉगिन है, सुरक्षित असली अकाउंट नहीं।</p>
+<p id="loginStatus"></p>
 </div>
 </section>
 
 <section id="checkout" class="page">
-<h2>ऑर्डर पूरा करें</h2>
-<div class="card">
-<p id="checkoutUser"></p>
-<textarea id="address" placeholder="पूरा डिलीवरी पता"></textarea>
+<div class="panel">
+<h3>डिलीवरी का पता</h3>
+<input id="address" placeholder="पूरा पता">
+<input id="city" placeholder="शहर">
 <input id="pin" placeholder="पिन कोड" maxlength="6">
+<h3>भुगतान का तरीका</h3>
 <select id="payment">
-<option value="COD">Cash on Delivery</option>
-<option value="Online">Online Payment</option>
+<option value="Cash on Delivery">Cash on Delivery</option>
 </select>
-<p class="small">Online Payment अभी चालू नहीं है।</p>
-<h3>कुल: ₹<span id="checkoutTotal">0</span></h3>
-<button class="green" onclick="placeOrder()">ऑर्डर करें</button>
-<p id="orderMsg"></p>
+<button class="action" onclick="placeOrder()">ऑर्डर करें</button>
 </div>
 </section>
 
 <section id="orders" class="page">
-<h2>मेरे ऑर्डर</h2>
-<div id="myOrders"></div>
+<h3>मेरे ऑर्डर</h3>
+<div id="orderList"></div>
 </section>
 
 <section id="seller" class="page">
-<h2>Seller Dashboard</h2>
-<div class="card">
-<h3>नया सामान जोड़ें</h3>
-<input id="pName" placeholder="सामान का नाम">
+<div class="panel">
+<h3>Seller Panel - सामान जोड़ें</h3>
+<input id="pName" placeholder="प्रोडक्ट का नाम">
 <input id="pPrice" type="number" placeholder="कीमत ₹">
+<select id="pCategory">
+<option value="Fashion">Fashion</option>
+<option value="Electronics">Electronics</option>
+<option value="Home">Home</option>
+<option value="Beauty">Beauty</option>
+</select>
+<label>प्रोडक्ट की फोटो चुनें</label>
 <input id="pImage" type="file" accept="image/*">
-<button onclick="addProduct()">सामान जोड़ें</button>
-<p id="sellerMsg"></p>
-</div>
-<div class="card">
-<h3>जोड़े गए सामान</h3>
-<div id="sellerList"></div>
+<button class="action" onclick="addProduct()">सामान जोड़ें</button>
+<p class="small">फोटो 700 KB से कम रखें।</p>
 </div>
 </section>
 
 <section id="admin" class="page">
-<h2>Admin Dashboard</h2>
-<div class="card">
-<p>कुल सामान: <b id="aProducts">0</b></p>
-<p>कुल ऑर्डर: <b id="aOrders">0</b></p>
-<p>कुल बिक्री: ₹<b id="aSales">0</b></p>
-<p>5% कमीशन: ₹<b id="aCommission">0</b></p>
-</div>
-<div class="card">
-<h3>सभी ऑर्डर</h3>
-<div id="allOrders"></div>
+<div class="panel">
+<h3>Admin Panel</h3>
+<p>कुल सामान: <b id="adminProducts">0</b></p>
+<p>कुल डेमो ऑर्डर: <b id="adminOrders">0</b></p>
+<p>डेमो कमीशन: ₹<b id="adminCommission">0</b></p>
+<p class="small">यह खुला डेमो पेज है। असली एडमिन सुरक्षा बाद में सर्वर से जोड़नी होगी।</p>
 </div>
 </section>
 
-</div>
+</main>
 
-<footer>© DREAM SHOPPING 2026</footer>
+<footer>© 2026 DREAM SHOPPING</footer>
 
 <script>
-const $=id=>document.getElementById(id);
-
-function read(key,fallback){
+function read(key, fallback){
  try{
-  return JSON.parse(localStorage.getItem(key)) ?? fallback;
+  const value=localStorage.getItem(key);
+  return value ? JSON.parse(value) : fallback;
  }catch(e){return fallback}
 }
 function save(key,value){
- try{
-  localStorage.setItem(key,JSON.stringify(value));
-  return true;
- }catch(e){
-  alert("मोबाइल स्टोरेज भर गई है।");
-  return false;
- }
-}
-function safe(value){
- return String(value).replace(/[&<>"']/g,c=>({
- "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
- }[c]));
+ try{localStorage.setItem(key,JSON.stringify(value));}
+ catch(e){alert("मोबाइल की स्टोरेज भर गई है। कुछ फोटो हटाएँ।");}
 }
 
 let products=read("ds_products",[
- {id:1,name:"सुंदर घड़ी",price:499,image:""},
- {id:2,name:"फैशन बैग",price:699,image:""},
- {id:3,name:"मोबाइल एक्सेसरी",price:299,image:""}
+{id:1,name:"सुंदर घड़ी",price:499,category:"Fashion",image:"https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=500"},
+{id:2,name:"फैशन बैग",price:699,category:"Fashion",image:"https://images.unsplash.com/photo-1548036328-c9fa89d128fa?w=500"},
+{id:3,name:"हेडफोन",price:299,category:"Electronics",image:"https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=500"},
+{id:4,name:"जूते",price:899,category:"Fashion",image:"https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=500"},
+{id:5,name:"सनग्लास",price:399,category:"Fashion",image:"https://images.unsplash.com/photo-1511499767150-a48a237f0083?w=500"},
+{id:6,name:"होम लैंप",price:599,category:"Home",image:"https://images.unsplash.com/photo-1507473885765-e6ed057f782c?w=500"}
 ]);
+
 let cart=read("ds_cart",[]);
 let orders=read("ds_orders",[]);
-let customer=read("ds_customer",null);
+let user=read("ds_user",null);
+let currentCategory="All";
 
-function showPage(id){
- document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
- $(id).classList.add("active");
+function showPage(id,button){
+ document.querySelectorAll(".page").forEach(p=>p.classList.remove("show"));
+ document.getElementById(id).classList.add("show");
+ document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+ if(button)button.classList.add("active");
  if(id==="cart")renderCart();
- if(id==="account")renderAccount();
- if(id==="checkout")prepareCheckout();
- if(id==="orders")renderMyOrders();
- if(id==="seller")renderSeller();
+ if(id==="orders")renderOrders();
  if(id==="admin")renderAdmin();
  window.scrollTo(0,0);
 }
 
+function category(name){
+ currentCategory=name;
+ document.getElementById("productHeading").textContent=name+" के सामान";
+ renderProducts();
+}
+
 function renderProducts(){
- let q=$("search").value.toLowerCase();
- let list=products.filter(p=>p.name.toLowerCase().includes(q));
- $("products").innerHTML=list.length?list.map(p=>`
+ const search=document.getElementById("search").value.toLowerCase();
+ const list=products.filter(p=>
+ (currentCategory==="All"||p.category===currentCategory)&&
+ p.name.toLowerCase().includes(search)
+ );
+ document.getElementById("products").innerHTML=list.length?list.map(p=>`
  <div class="product">
- ${p.image?`<img src="${p.image}" alt="">`:'<div style="height:140px;text-align:center;padding:50px">📦</div>'}
- <h3>${safe(p.name)}</h3>
- <p class="price">₹${p.price}</p>
+ <img src="${safe(p.image)}" alt="${safe(p.name)}" onerror="this.style.display='none'">
+ <div class="info">
+ <h4>${safe(p.name)}</h4>
+ <div class="price">₹${Number(p.price)}</div>
  <button onclick="addCart(${p.id})">कार्ट में डालें</button>
- </div>`).join(""):"कोई सामान नहीं मिला।";
+ </div>
+ </div>`).join(""):"<p>कोई सामान नहीं मिला।</p>";
+}
+
+function safe(value){
+ return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 }
 
 function addCart(id){
- let item=cart.find(x=>x.id===id);
- if(item)item.qty++;
- else cart.push({id:id,qty:1});
+ const p=products.find(x=>x.id===id);
+ if(!p)return;
+ const found=cart.find(x=>x.id===id);
+ if(found)found.qty++;
+ else cart.push({...p,qty:1});
  save("ds_cart",cart);
  updateCount();
  alert("सामान कार्ट में जुड़ गया!");
 }
 
 function updateCount(){
- $("count").textContent=cart.reduce((s,x)=>s+x.qty,0);
+ document.getElementById("count").textContent=cart.reduce((s,p)=>s+p.qty,0);
 }
 
 function renderCart(){
- let html="",total=0;
- cart.forEach(item=>{
-  let p=products.find(x=>x.id===item.id);
-  if(!p)return;
-  total+=p.price*item.qty;
-  html+=`<div class="card">
-  <b>${safe(p.name)}</b>
-  <p>₹${p.price} × ${item.qty}</p>
-  <button onclick="changeQty(${p.id},-1)">−</button>
-  <button onclick="changeQty(${p.id},1)">+</button>
-  <button class="red" onclick="removeCart(${p.id})">हटाएँ</button>
-  </div>`;
- });
- $("cartItems").innerHTML=html||"आपका कार्ट खाली है।";
- $("total").textContent=total;
+ const box=document.getElementById("cartItems");
+ if(!cart.length){box.innerHTML="<p>आपका कार्ट खाली है।</p>";}
+ else{
+ box.innerHTML=cart.map(p=>`
+ <div class="item">
+ <img src="${safe(p.image)}" onerror="this.style.display='none'">
+ <div class="details"><b>${safe(p.name)}</b><br>₹${p.price} × ${p.qty}</div>
+ <button onclick="changeQty(${p.id},-1)">−</button>
+ <button onclick="changeQty(${p.id},1)">+</button>
+ <button onclick="removeCart(${p.id})">❌</button>
+ </div>`).join("");
+ }
+ document.getElementById("total").textContent=getTotal();
 }
 
-
-function changeQty(id,n){
- let item=cart.find(x=>x.id===id);
- if(!item)return;
- item.qty+=n;
- if(item.qty<=0)cart=cart.filter(x=>x.id!==id);
+function changeQty(id,change){
+ const p=cart.find(x=>x.id===id);
+ if(!p)return;
+ p.qty+=change;
+ if(p.qty<=0)cart=cart.filter(x=>x.id!==id);
  save("ds_cart",cart);
  updateCount();
  renderCart();
@@ -235,197 +264,114 @@ function removeCart(id){
  renderCart();
 }
 
+function getTotal(){
+ return cart.reduce((s,p)=>s+p.price*p.qty,0);
+}
+
 function login(){
- let name=$("custName").value.trim();
- let mobile=$("custMobile").value.trim();
+ const name=document.getElementById("customerName").value.trim();
+ const mobile=document.getElementById("customerMobile").value.trim();
  if(!name||!/^[0-9]{10}$/.test(mobile)){
-  $("loginMsg").textContent="सही नाम और 10 अंकों का मोबाइल नंबर डालें।";
-  return;
+ alert("नाम और सही 10 अंकों का मोबाइल नंबर लिखें।");
+ return;
  }
- customer={name,mobile};
- if(save("ds_customer",customer)){
-  $("loginMsg").textContent="लॉगिन सफल!";
-  renderAccount();
- }
+ user={name,mobile};
+ save("ds_user",user);
+ document.getElementById("loginStatus").textContent="स्वागत है "+name+"!";
+ alert("डेमो लॉगिन हो गया!");
 }
 
-function renderAccount(){
- $("customerInfo").textContent=customer?
- "लॉगिन: "+customer.name+" | "+customer.mobile:
- "अभी लॉगिन नहीं है।";
-}
-
-function logout(){
- customer=null;
- save("ds_customer",null);
- renderAccount();
- alert("लॉगआउट हो गया।");
-}
-
-function goCheckout(){
- if(!cart.length){
-  alert("पहले कार्ट में सामान डालें।");
-  return;
- }
- if(!customer){
-  alert("खरीदारी के लिए पहले लॉगिन करें।");
-  showPage("account");
-  return;
+function checkout(){
+ if(!cart.length){alert("पहले कार्ट में सामान डालें।");return;}
+ if(!user){
+ alert("खरीदारी के लिए पहले लॉगिन करें।");
+ showPage("login");
+ return;
  }
  showPage("checkout");
 }
 
-function getTotal(){
- return cart.reduce((sum,item)=>{
-  let p=products.find(x=>x.id===item.id);
-  return sum+(p?p.price*item.qty:0);
- },0);
-}
-
-function prepareCheckout(){
- if(!customer){
-  showPage("account");
-  return;
- }
- $("checkoutUser").textContent="ग्राहक: "+customer.name+" | "+customer.mobile;
- $("checkoutTotal").textContent=getTotal();
-}
-
 function placeOrder(){
- if(!customer||!cart.length)return;
- let address=$("address").value.trim();
- let pin=$("pin").value.trim();
- if(address.length<8||!/^[0-9]{6}$/.test(pin)){
-  $("orderMsg").textContent="पूरा पता और सही 6 अंकों का पिन कोड डालें।";
-  return;
+ if(!user){alert("पहले लॉगिन करें।");showPage("login");return;}
+ const address=document.getElementById("address").value.trim();
+ const city=document.getElementById("city").value.trim();
+ const pin=document.getElementById("pin").value.trim();
+ if(!address||!city||!/^[0-9]{6}$/.test(pin)){
+ alert("पूरा पता, शहर और सही 6 अंकों का पिन कोड भरें।");
+ return;
  }
- if($("payment").value==="Online"){
-  $("orderMsg").textContent="Online Payment अभी चालू नहीं है। कृपया COD चुनें।";
-  return;
- }
- let items=cart.map(item=>{
-  let p=products.find(x=>x.id===item.id);
-  return {name:p.name,price:p.price,qty:item.qty};
- });
- let order={
-  id:Date.now(),
-  customer:customer.name,
-  mobile:customer.mobile,
-  address:address,
-  pin:pin,
-  payment:"COD",
-  items:items,
-  total:getTotal(),
-  status:"नया ऑर्डर",
-  date:new Date().toLocaleString("hi-IN")
+ if(!cart.length){alert("कार्ट खाली है।");return;}
+ const order={
+ id:Date.now(),
+ name:user.name,
+ items:cart,
+ total:getTotal(),
+ address:address+", "+city+" - "+pin,
+ payment:"Cash on Delivery",
+ date:new Date().toLocaleDateString("hi-IN")
  };
- orders.unshift(order);
- if(!save("ds_orders",orders))return;
+ orders.push(order);
+ save("ds_orders",orders);
  cart=[];
  save("ds_cart",cart);
  updateCount();
- $("orderMsg").textContent="ऑर्डर सफलतापूर्वक दर्ज हुआ!";
- $("address").value="";
- $("pin").value="";
- setTimeout(()=>showPage("orders"),1000);
+ alert("आपका डेमो ऑर्डर दर्ज हो गया!");
+ showPage("orders");
 }
 
-function renderMyOrders(){
- if(!customer){
-  $("myOrders").innerHTML="ऑर्डर देखने के लिए लॉगिन करें।";
-  return;
- }
- let list=orders.filter(o=>o.mobile===customer.mobile);
- $("myOrders").innerHTML=list.length?list.map(o=>`
- <div class="card">
- <b>ऑर्डर #${o.id}</b>
- <p>राशि: ₹${o.total}</p>
- <p>पेमेंट: ${safe(o.payment)}</p>
- <p>स्थिति: ${safe(o.status)}</p>
- <p class="small">${safe(o.date)}</p>
+function renderOrders(){
+ const box=document.getElementById("orderList");
+ if(!user){box.innerHTML="<p>ऑर्डर देखने के लिए लॉगिन करें।</p>";return;}
+ const mine=orders.filter(o=>o.name===user.name);
+ box.innerHTML=mine.length?mine.map(o=>`
+ <div class="panel">
+ <b>ऑर्डर नंबर: ${o.id}</b>
+ <p>तारीख: ${safe(o.date)}</p>
+ <p>सामान: ${o.items.map(x=>safe(x.name)+" × "+x.qty).join(", ")}</p>
+ <p>कुल: ₹${o.total}</p>
+ <p>भुगतान: ${safe(o.payment)}</p>
+ <p>पता: ${safe(o.address)}</p>
  </div>`).join(""):"अभी कोई ऑर्डर नहीं है।";
 }
 
 function addProduct(){
- let name=$("pName").value.trim();
- let price=Number($("pPrice").value);
- let file=$("pImage").files[0];
- if(!name||!Number.isFinite(price)||price<=0){
-  $("sellerMsg").textContent="सामान का नाम और सही कीमत डालें।";
-  return;
- }
- function finish(image){
-  let p={id:Date.now(),name:name,price:price,image:image};
-  products.push(p);
-  if(save("ds_products",products)){
-   $("pName").value="";
-   $("pPrice").value="";
-   $("pImage").value="";
-   $("sellerMsg").textContent="सामान जोड़ दिया गया!";
-   renderProducts();
-   renderSeller();
-  }else products.pop();
- }
- if(file){
-  if(file.size>700000){
-   $("sellerMsg").textContent="700 KB से छोटी फोटो चुनें।";
-   return;
-  }
-  let reader=new FileReader();
-  reader.onload=()=>finish(reader.result);
-  reader.readAsDataURL(file);
- }else finish("");
-}
-
-function deleteProduct(id){
- if(!confirm("क्या यह सामान हटाना है?"))return;
- products=products.filter(p=>p.id!==id);
- cart=cart.filter(p=>p.id!==id);
+ const name=document.getElementById("pName").value.trim();
+ const price=Number(document.getElementById("pPrice").value);
+ const category=document.getElementById("pCategory").value;
+ const file=document.getElementById("pImage").files[0];
+ if(!name||price<=0||!file){alert("नाम, सही कीमत और फोटो भरें।");return;}
+ if(!file.type.startsWith("image/")){alert("कृपया फोटो चुनें।");return;}
+ if(file.size>700*1024){alert("फोटो 700 KB से छोटी चुनें।");return;}
+ const reader=new FileReader();
+ reader.onload=function(){
+ products.push({
+ id:Date.now(),
+ name:name,
+ price:price,
+ category:category,
+ image:reader.result
+ });
  save("ds_products",products);
- save("ds_cart",cart);
  renderProducts();
- renderSeller();
- updateCount();
-}
-
-function renderSeller(){
- $("sellerList").innerHTML=products.map(p=>`
- <div class="card">
- <b>${safe(p.name)}</b> — ₹${p.price}
- <button class="red" onclick="deleteProduct(${p.id})">हटाएँ</button>
- </div>`).join("")||"अभी कोई सामान नहीं है।";
+ renderAdmin();
+ document.getElementById("pName").value="";
+ document.getElementById("pPrice").value="";
+ document.getElementById("pImage").value="";
+ alert("सामान जोड़ दिया गया!");
+ };
+ reader.readAsDataURL(file);
 }
 
 function renderAdmin(){
- $("aProducts").textContent=products.length;
- $("aOrders").textContent=orders.length;
- let sales=orders.reduce((s,o)=>s+o.total,0);
- $("aSales").textContent=sales;
- $("aCommission").textContent=(sales*.05).toFixed(2);
- $("allOrders").innerHTML=orders.length?orders.map(o=>`
- <div class="card">
- <b>ऑर्डर #${o.id}</b>
- <p>ग्राहक: ${safe(o.customer)}</p>
- <p>मोबाइल: ${safe(o.mobile)}</p>
- <p>पता: ${safe(o.address)}</p>
- <p>राशि: ₹${o.total}</p>
- <p>स्थिति: ${safe(o.status)}</p>
- <button onclick="completeOrder(${o.id})">ऑर्डर पूरा</button>
- </div>`).join(""):"अभी कोई ऑर्डर नहीं है।";
-}
-
-function completeOrder(id){
- let o=orders.find(x=>x.id===id);
- if(!o)return;
- o.status="पूरा हुआ";
- save("ds_orders",orders);
- renderAdmin();
+ document.getElementById("adminProducts").textContent=products.length;
+ document.getElementById("adminOrders").textContent=orders.length;
+ document.getElementById("adminCommission").textContent=
+ Math.round(orders.reduce((s,o)=>s+o.total*0.05,0));
 }
 
 renderProducts();
 updateCount();
-renderAccount();
+renderAdmin();
 </script>
 </body>
- </html>
-   
+</html>
