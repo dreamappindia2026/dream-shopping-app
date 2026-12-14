@@ -1,63 +1,153 @@
+
 <!DOCTYPE html>
 <html lang="hi">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Dream Shopping</title>
+
 <style>
-body{margin:0;font-family:Arial;background:#f3f3f3;text-align:center}
-header{background:#673ab7;color:white;padding:22px}
+body{
+margin:0;
+font-family:Arial;
+background:#f3f3f3;
+text-align:center;
+}
+header{
+background:#673ab7;
+color:white;
+padding:22px;
+}
 h1{margin:5px}
-.container{padding:20px}
-.card{background:white;margin:15px auto;padding:22px;border-radius:12px;max-width:350px;box-shadow:0 2px 8px #ccc}
-button{background:#673ab7;color:white;border:0;padding:13px;border-radius:7px;width:100%;font-size:16px;margin-top:10px}
-input{padding:12px;width:85%;margin:8px;border:1px solid #ccc;border-radius:6px}
-#login{display:none}
+.container{padding:15px}
+.card{
+background:white;
+margin:15px auto;
+padding:22px;
+border-radius:12px;
+max-width:350px;
+box-shadow:0 2px 8px #ccc;
+}
+button{
+background:#673ab7;
+color:white;
+border:0;
+padding:13px;
+border-radius:7px;
+width:100%;
+font-size:16px;
+margin-top:10px;
+}
+input{
+padding:12px;
+width:90%;
+margin:8px 0;
+border:1px solid #ccc;
+border-radius:6px;
+box-sizing:border-box;
+}
+.page{display:none}
 </style>
 </head>
+
 <body>
+
 <header>
 <h1>🛍️ DREAM SHOPPING</h1>
 <p>भारत की अपनी ऑनलाइन शॉपिंग मार्केटप्लेस</p>
 </header>
 
 <div class="container" id="home">
+
 <h2>आपका स्वागत है!</h2>
+
 <div class="card">
 <h3>👤 Customer</h3>
 <p>सामान खरीदें और ऑर्डर करें</p>
-<button onclick="openLogin('Customer')">Customer Login</button>
+<button onclick="showPage('customer')">Customer Login</button>
 </div>
+
 <div class="card">
 <h3>🏪 Seller</h3>
 <p>अपनी दुकान खोलें और सामान बेचें</p>
-<button onclick="openLogin('Seller')">Seller Login / Register</button>
+<button onclick="showPage('seller')">Seller Login / Register</button>
 </div>
+
 <div class="card">
 <h3>🔐 Admin</h3>
 <p>वेबसाइट का कंट्रोल पैनल</p>
-<button onclick="openLogin('Admin')">Admin Login</button>
-</div>
+<button onclick="showPage('admin')">Admin Login</button>
 </div>
 
-<div class="card" id="login">
-<h2 id="role"></h2>
-<input type="text" placeholder="मोबाइल नंबर या ईमेल">
+</div>
+
+<div class="card page" id="customer">
+<h2>👤 Customer Login</h2>
+<input placeholder="मोबाइल नंबर या ईमेल">
 <input type="password" placeholder="पासवर्ड">
-<button onclick="alert('यह डेमो पेज है। असली लॉगिन के लिए सुरक्षित सर्वर जोड़ना होगा।')">Login</button>
-<button onclick="back()">वापस जाएँ</button>
+<button onclick="alert('असली लॉगिन के लिए सर्वर जरूरी है')">Login</button>
+<button onclick="showPage('home')">वापस जाएँ</button>
+</div>
+
+<div class="card page" id="seller">
+<h2>🏪 Seller Registration</h2>
+<input id="sellerName" placeholder="दुकानदार का नाम">
+<input id="shopName" placeholder="दुकान का नाम">
+<input id="sellerMobile" placeholder="मोबाइल नंबर">
+<input id="sellerEmail" placeholder="ईमेल">
+<input id="shopAddress" placeholder="दुकान का पूरा पता">
+
+<button onclick="registerSeller()">Register Now</button>
+<button onclick="showPage('home')">वापस जाएँ</button>
+
+<p id="sellerMessage"></p>
+</div>
+
+<div class="card page" id="admin">
+<h2>🔐 Admin Login</h2>
+<input placeholder="Admin ID">
+<input type="password" placeholder="Password">
+<button onclick="alert('Admin के लिए सुरक्षित सर्वर जोड़ना बाकी है')">Login</button>
+<button onclick="showPage('home')">वापस जाएँ</button>
 </div>
 
 <script>
-function openLogin(name){
+
+function showPage(page){
+
 document.getElementById('home').style.display='none';
-document.getElementById('login').style.display='block';
-document.getElementById('role').innerText=name+' Login';
-}
-function back(){
+
+document.querySelectorAll('.page').forEach(function(p){
+p.style.display='none';
+});
+
+if(page==='home'){
 document.getElementById('home').style.display='block';
-document.getElementById('login').style.display='none';
+}else{
+document.getElementById(page).style.display='block';
 }
+
+}
+
+function registerSeller(){
+
+let name=document.getElementById('sellerName').value.trim();
+let shop=document.getElementById('shopName').value.trim();
+let mobile=document.getElementById('sellerMobile').value.trim();
+let email=document.getElementById('sellerEmail').value.trim();
+let address=document.getElementById('shopAddress').value.trim();
+
+if(!name||!shop||!mobile||!email||!address){
+alert('कृपया सभी जानकारी भरें');
+return;
+}
+
+document.getElementById('sellerMessage').innerText=
+'आपकी जानकारी भर दी गई है। असली Seller Account के लिए सुरक्षित सर्वर जोड़ना जरूरी है।';
+
+}
+
 </script>
+
 </body>
 </html>
