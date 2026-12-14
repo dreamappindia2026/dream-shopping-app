@@ -5,51 +5,17 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Dream Shopping</title>
-
 <style>
-body{
-margin:0;
-font-family:Arial;
-background:#f3f3f3;
-text-align:center;
-}
-header{
-background:#673ab7;
-color:white;
-padding:22px;
-}
-h1{margin:5px}
-.container{padding:15px}
-.card{
-background:white;
-margin:15px auto;
-padding:22px;
-border-radius:12px;
-max-width:350px;
-box-shadow:0 2px 8px #ccc;
-}
-button{
-background:#673ab7;
-color:white;
-border:0;
-padding:13px;
-border-radius:7px;
-width:100%;
-font-size:16px;
-margin-top:10px;
-}
-input{
-padding:12px;
-width:90%;
-margin:8px 0;
-border:1px solid #ccc;
-border-radius:6px;
-box-sizing:border-box;
-}
+body{margin:0;font-family:Arial;background:#f3f3f3;text-align:center}
+header{background:#673ab7;color:white;padding:20px}
+.card{background:white;margin:15px auto;padding:20px;border-radius:12px;max-width:380px;box-shadow:0 2px 8px #ccc}
+button{background:#673ab7;color:white;border:0;padding:13px;border-radius:7px;width:100%;font-size:16px;margin-top:10px}
+input{padding:12px;width:90%;margin:8px 0;border:1px solid #ccc;border-radius:6px;box-sizing:border-box}
 .page{display:none}
+.product img{width:100%;max-height:200px;object-fit:contain}
+.product{background:white;margin:12px auto;padding:15px;max-width:320px;border-radius:10px}
 </style>
 </head>
-
 <body>
 
 <header>
@@ -57,96 +23,121 @@ box-sizing:border-box;
 <p>भारत की अपनी ऑनलाइन शॉपिंग मार्केटप्लेस</p>
 </header>
 
-<div class="container" id="home">
-
+<div id="home">
 <h2>आपका स्वागत है!</h2>
 
 <div class="card">
 <h3>👤 Customer</h3>
-<p>सामान खरीदें और ऑर्डर करें</p>
-<button onclick="showPage('customer')">Customer Login</button>
+<button onclick="show('customer')">Customer Login</button>
 </div>
 
 <div class="card">
 <h3>🏪 Seller</h3>
-<p>अपनी दुकान खोलें और सामान बेचें</p>
-<button onclick="showPage('seller')">Seller Login / Register</button>
+<button onclick="show('seller')">Seller Dashboard</button>
 </div>
 
 <div class="card">
 <h3>🔐 Admin</h3>
-<p>वेबसाइट का कंट्रोल पैनल</p>
-<button onclick="showPage('admin')">Admin Login</button>
+<button onclick="show('admin')">Admin Login</button>
 </div>
 
+<h2>🛒 हमारे सामान</h2>
+<div id="products"></div>
 </div>
 
 <div class="card page" id="customer">
-<h2>👤 Customer Login</h2>
-<input placeholder="मोबाइल नंबर या ईमेल">
+<h2>Customer Login</h2>
+<input placeholder="मोबाइल नंबर">
 <input type="password" placeholder="पासवर्ड">
 <button onclick="alert('असली लॉगिन के लिए सर्वर जरूरी है')">Login</button>
-<button onclick="showPage('home')">वापस जाएँ</button>
+<button onclick="show('home')">वापस जाएँ</button>
 </div>
 
 <div class="card page" id="seller">
-<h2>🏪 Seller Registration</h2>
-<input id="sellerName" placeholder="दुकानदार का नाम">
-<input id="shopName" placeholder="दुकान का नाम">
-<input id="sellerMobile" placeholder="मोबाइल नंबर">
-<input id="sellerEmail" placeholder="ईमेल">
-<input id="shopAddress" placeholder="दुकान का पूरा पता">
+<h2>🏪 Seller Dashboard</h2>
+<h3>नया सामान अपलोड करें</h3>
 
-<button onclick="registerSeller()">Register Now</button>
-<button onclick="showPage('home')">वापस जाएँ</button>
+<input id="productName" placeholder="सामान का नाम">
+<input id="productPrice" type="number" placeholder="सामान की कीमत ₹">
+<input id="productImage" type="file" accept="image/*">
 
-<p id="sellerMessage"></p>
+<button onclick="uploadProduct()">Upload Product</button>
+<button onclick="show('home')">वापस जाएँ</button>
+
+<p id="message"></p>
 </div>
 
 <div class="card page" id="admin">
-<h2>🔐 Admin Login</h2>
-<input placeholder="Admin ID">
-<input type="password" placeholder="Password">
-<button onclick="alert('Admin के लिए सुरक्षित सर्वर जोड़ना बाकी है')">Login</button>
-<button onclick="showPage('home')">वापस जाएँ</button>
+<h2>🔐 Admin Panel</h2>
+<p>Admin Dashboard जल्द जोड़ा जाएगा।</p>
+<button onclick="show('home')">वापस जाएँ</button>
 </div>
 
 <script>
+let productList=[];
 
-function showPage(page){
-
+function show(id){
 document.getElementById('home').style.display='none';
+document.querySelectorAll('.page').forEach(p=>p.style.display='none');
 
-document.querySelectorAll('.page').forEach(function(p){
-p.style.display='none';
-});
-
-if(page==='home'){
+if(id==='home'){
 document.getElementById('home').style.display='block';
 }else{
-document.getElementById(page).style.display='block';
+document.getElementById(id).style.display='block';
+}
 }
 
-}
+function uploadProduct(){
 
-function registerSeller(){
+let name=document.getElementById('productName').value.trim();
+let price=document.getElementById('productPrice').value;
+let file=document.getElementById('productImage').files[0];
 
-let name=document.getElementById('sellerName').value.trim();
-let shop=document.getElementById('shopName').value.trim();
-let mobile=document.getElementById('sellerMobile').value.trim();
-let email=document.getElementById('sellerEmail').value.trim();
-let address=document.getElementById('shopAddress').value.trim();
-
-if(!name||!shop||!mobile||!email||!address){
-alert('कृपया सभी जानकारी भरें');
+if(!name || !price || Number(price)<=0 || !file){
+alert('सभी जानकारी और फोटो भरें');
 return;
 }
 
-document.getElementById('sellerMessage').innerText=
-'आपकी जानकारी भर दी गई है। असली Seller Account के लिए सुरक्षित सर्वर जोड़ना जरूरी है।';
-
+if(!file.type.startsWith('image/')){
+alert('कृपया सही फोटो चुनें');
+return;
 }
 
+if(file.size>2*1024*1024){
+alert('फोटो 2 MB से छोटी होनी चाहिए');
+return;
+}
+
+let reader=new FileReader();
+
+reader.onload=function(e){
+
+productList.push({
+name:name,
+price:price,
+image:e.target.result
+});
+
+document.getElementById('products').innerHTML='';
+
+productList.forEach(p=>{
+document.getElementById('products').innerHTML+=`
+<div class="product">
+<img src="${p.image}">
+<h3>${p.name}</h3>
+<h3>₹${p.price}</h3>
+<button onclick="alert('ऑर्डर के लिए सर्वर जोड़ना बाकी है')">Buy Now</button>
+</div>`;
+});
+
+document.getElementById('message').innerText='सामान सफलतापूर्वक अपलोड हो गया!';
+document.getElementById('productName').value='';
+document.getElementById('productPrice').value='';
+document.getElementById('productImage').value='';
+};
+
+reader.readAsDataURL(file);
+}
 </script>
 
 </body>
