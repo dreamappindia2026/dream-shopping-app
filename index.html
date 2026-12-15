@@ -165,7 +165,7 @@ window.sendOTP=async function(){
  try{
   status.innerText="OTP भेजा जा रहा है...";
   if(!recaptchaVerifier){
-   recaptchaVerifier=new RecaptchaVerifier(auth,"recaptcha-container",{size:"normal"});
+   recaptchaVerifier=new RecaptchaVerifier(auth,"recaptcha-container",{size:"invisible"});
   }
   confirmationResult=await signInWithPhoneNumber(auth,phone,recaptchaVerifier);
   status.innerText="OTP आपके मोबाइल पर भेज दिया गया है।";
