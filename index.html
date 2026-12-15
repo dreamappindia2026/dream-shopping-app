@@ -77,6 +77,11 @@ h2{color:#673ab7}
 <input id="customerName" placeholder="अपना नाम लिखें">
 <input id="customerEmail" type="email" placeholder="अपना Gmail लिखें">
 <input id="customerPassword" type="password" placeholder="पासवर्ड (कम से कम 6 अक्षर)">
+ <input id="phoneNumber" type="tel" placeholder="10 अंकों का मोबाइल नंबर">
+<div id="recaptcha-container"></div>
+<button class="action" onclick="sendOTP()">मोबाइल पर OTP भेजें</button>
+<input id="otpCode" type="text" placeholder="6 अंकों का OTP">
+<button class="action" onclick="verifyOTP()">OTP से लॉगिन करें</button>
 <button class="action" onclick="signup()">नया अकाउंट बनाएं</button>
 <button class="action" onclick="login()">लॉगिन करें</button>
 <button class="action" onclick="logout()">लॉगआउट</button>
@@ -109,7 +114,9 @@ import {initializeApp} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-
 import {
  getAuth,createUserWithEmailAndPassword,
  signInWithEmailAndPassword,signOut,onAuthStateChanged,
- updateProfile
+ updateProfile,
+RecaptchaVerifier,
+signInWithPhoneNumber
 } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
 import {
  getFirestore,collection,addDoc,getDocs,
@@ -129,7 +136,8 @@ const firebaseConfig = {
 const app=initializeApp(firebaseConfig);
 const auth=getAuth(app);
 const db=getFirestore(app);
-
+let recaptchaVerifier = null;
+let confirmationResult = null;
 // यहाँ अपना एडमिन Gmail डालें
 const ADMIN_EMAIL="dreamshopping.india123@gmail.com";
 let currentUser=null;
@@ -143,7 +151,53 @@ window.showPage=function(id){
  if(id==="orders")loadOrders();
  if(id==="products"||id==="home")renderProducts();
 };
+window.sendOTP=async function(){
+ const status=document.getElementById("loginStatus");
+ let phone=document.getElementById("phoneNumber").value.trim();
 
+ if(/^[6-9]\d{9}$/.test(phone)) phone="+91"+phone;
+
+ if(!/^\+91[6-9]\d{9}$/.test(phone)){
+  status.innerText="सही 10 अंकों का मोबाइल नंबर लिखें।";
+  return;
+ }
+
+ try{
+  status.innerText="OTP भेजा जा रहा है...";
+  if(!recaptchaVerifier){
+   recaptchaVerifier=new RecaptchaVerifier(auth,"recaptcha-container",{size:"normal"});
+  }
+  confirmationResult=await signInWithPhoneNumber(auth,phone,recaptchaVerifier);
+  status.innerText="OTP आपके मोबाइल पर भेज दिया गया है।";
+ }catch(e){
+  status.innerText="OTP नहीं भेजा गया: "+e.message;
+  if(recaptchaVerifier){
+   recaptchaVerifier.clear();
+   recaptchaVerifier=null;
+  }
+ }
+};
+
+window.verifyOTP=async function(){
+ const otp=document.getElementById("otpCode").value.trim();
+ const status=document.getElementById("loginStatus");
+
+ if(!confirmationResult){
+  status.innerText="पहले OTP भेजें।";
+  return;
+ }
+ if(!/^\d{6}$/.test(otp)){
+  status.innerText="6 अंकों का OTP लिखें।";
+  return;
+ }
+ try{
+  await confirmationResult.confirm(otp);
+  status.innerText="मोबाइल से लॉगिन सफल!";
+  confirmationResult=null;
+ }catch(e){
+  status.innerText="OTP गलत है या समाप्त हो गया है।";
+ }
+};
 window.signup=async function(){
  const name=document.getElementById("customerName").value.trim();
  const email=document.getElementById("customerEmail").value.trim();
