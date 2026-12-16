@@ -54,6 +54,13 @@ h2{color:#673ab7}
 <p>यहाँ अपनी पसंद का सामान खरीदें।</p>
 <input id="search" placeholder="सामान खोजें..." oninput="renderProducts()">
 <button class="action" onclick="showPage('products')">सामान देखें</button>
+ <button class="action" onclick="sellerLogin()">दुकानदार लॉगिन करें</button>
+ <input id="sellerLoginEmail" type="email" placeholder="दुकानदार Gmail">
+<input id="sellerLoginPassword" type="password" placeholder="पासवर्ड">
+
+<button class="action" onclick="sellerLogin()">दुकानदार लॉगिन करें</button>
+<button class="action" onclick="logout()">लॉगआउट करें</button>
+<p id="sellerLoginStatus"></p>
 </div>
 <h2>नए सामान</h2>
 <div id="homeProducts" class="products"></div>
@@ -243,6 +250,27 @@ window.signup=async function(){
   await updateProfile(result.user,{displayName:name});
   status.innerText="आपका अकाउंट बन गया है!";
  }catch(e){status.innerText=e.message;}
+};
+ window.sellerLogin = async function() {
+  const email = document.getElementById("sellerLoginEmail").value.trim();
+  const password = document.getElementById("sellerLoginPassword").value;
+  const status = document.getElementById("sellerLoginStatus");
+
+  try {
+    const result = await signInWithEmailAndPassword(auth, email, password);
+    const userRef = await getDoc(doc(db, "users", result.user.uid));
+
+    if (!userRef.exists() || userRef.data().role !== "seller" ||
+        userRef.data().status !== "active") {
+      await signOut(auth);
+      status.innerText = "यह सक्रिय दुकानदार अकाउंट नहीं है।";
+      return;
+    }
+
+    status.innerText = "दुकानदार लॉगिन सफल!";
+  } catch (e) {
+    status.innerText = "लॉगिन नहीं हुआ: " + e.message;
+  }
 };
 window.sellerSignup = async function() {
   const name = document.getElementById("sellerName").value.trim();
