@@ -244,9 +244,7 @@ window.signup=async function(){
   status.innerText="आपका अकाउंट बन गया है!";
  }catch(e){status.innerText=e.message;}
 };
-
 window.sellerSignup = async function() {
- };
   const name = document.getElementById("sellerName").value.trim();
   const email = document.getElementById("sellerEmail").value.trim();
   const phone = document.getElementById("sellerPhone").value.trim();
@@ -254,28 +252,63 @@ window.sellerSignup = async function() {
   const status = document.getElementById("sellerStatus");
 
   if (!name || !email || !/^[6-9]\d{9}$/.test(phone) || password.length < 6) {
-    status.innerText = "नाम, सही Gmail, 10 अंकों का मोबाइल और 6 अक्षर का पासवर्ड भरें।";
+    status.innerText = "सही जानकारी भरें।";
     return;
   }
 
   try {
     status.innerText = "अकाउंट बनाया जा रहा है...";
-
     const result = await createUserWithEmailAndPassword(auth, email, password);
-
     await updateProfile(result.user, { displayName: name });
 
     await setDoc(doc(db, "users", result.user.uid), {
-      name: name,
-      email: email,
-      phone: phone,
+      name, email, phone,
       role: "seller",
       status: "active",
       createdAt: serverTimestamp()
     });
 
-    status.innerText = "दुकानदार अकाउंट बन गया! अब आप सामान जोड़ सकते हैं।";
+    status.innerText = "दुकानदार अकाउंट बन गया!";
+  } catch (e) {
+    status.innerText = "त्रुटि: " + e.message;
+  }
+};
 
+window.sellerAddProduct = async function() {
+  const status = document.getElementById("sellerProductStatus");
+
+  if (!currentUser) {
+    status.innerText = "पहले दुकानदार अकाउंट से लॉगिन करें।";
+    return;
+  }
+
+  try {
+    const userRef = await getDoc(doc(db, "users", currentUser.uid));
+
+    if (!userRef.exists() || userRef.data().role !== "seller" ||
+        userRef.data().status !== "active") {
+      status.innerText = "सक्रिय दुकानदार अकाउंट से लॉगिन करें।";
+      return;
+    }
+
+    const name = document.getElementById("sellerProductName").value.trim();
+    const price = Number(document.getElementById("sellerProductPrice").value);
+    const image = document.getElementById("sellerProductImage").value.trim();
+    const desc = document.getElementById("sellerProductDesc").value.trim();
+
+    if (!name || price <= 0) {
+      status.innerText = "सामान का नाम और सही कीमत भरें।";
+      return;
+    }
+
+    await addDoc(collection(db, "products"), {
+      name, price, image, desc,
+      sellerId: currentUser.uid,
+      status: "pending",
+      createdAt: serverTimestamp()
+    });
+
+    status.innerText = "सामान जमा हो गया। एडमिन की मंजूरी के बाद दिखेगा!";
   } catch (e) {
     status.innerText = "त्रुटि: " + e.message;
   }
