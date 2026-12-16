@@ -89,7 +89,32 @@ h2{color:#673ab7}
 <p id="loginStatus"></p>
 </div>
 </section>
+<section id="seller" class="page">
+<div class="panel">
+<h2>दुकानदार अकाउंट</h2>
+<p>अपना दुकानदार अकाउंट बनाएँ।</p>
 
+<input id="sellerName" placeholder="दुकानदार का नाम">
+<input id="sellerEmail" type="email" placeholder="अपना Gmail लिखें">
+<input id="sellerPhone" type="tel" placeholder="10 अंकों का मोबाइल नंबर">
+<input id="sellerPassword" type="password" placeholder="पासवर्ड (कम से कम 6 अक्षर)">
+
+<button class="action" onclick="sellerSignup()">दुकानदार अकाउंट बनाएँ</button>
+
+<p id="sellerStatus"></p>
+ 
+<div class="panel">
+  <h2>दुकान का सामान जोड़ें</h2>
+  <input id="sellerProductName" placeholder="सामान का नाम">
+  <input id="sellerProductPrice" type="number" placeholder="सामान की कीमत">
+  <input id="sellerProductImage" placeholder="फोटो का लिंक">
+  <input id="sellerProductDesc" placeholder="सामान की जानकारी">
+  <button class="action" onclick="sellerAddProduct()">सामान जमा करें</button>
+  <p id="sellerProductStatus"></p>
+</div>
+ 
+</div>
+</section>
 <section id="orders" class="page">
 <h2>मेरे ऑर्डर</h2>
 <div id="orderList">लॉगिन करने के बाद आपके ऑर्डर दिखाई देंगे।</div>
@@ -106,6 +131,10 @@ h2{color:#673ab7}
 <button class="action" onclick="addProduct()">सामान जोड़ें</button>
 <p id="adminStatus"></p>
 </div>
+ <div class="panel">
+  <h2>दुकानदारों का जमा किया सामान</h2>
+  <div id="pendingProducts">अभी सामान लोड नहीं हुआ है।</div>
+ </div>
 </section>
 
 </div>
@@ -120,8 +149,8 @@ RecaptchaVerifier,
 signInWithPhoneNumber
 } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
 import {
- getFirestore,collection,addDoc,getDocs,
- query,where,orderBy
+getFirestore,collection,addDoc,getDocs,getDoc,updateDoc,
+query,where,orderBy,doc,setDoc,serverTimestamp
 } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -150,6 +179,7 @@ window.showPage=function(id){
  document.getElementById(id).classList.add("active");
  if(id==="cart")renderCart();
  if(id==="orders")loadOrders();
+ if(id==="admin")loadPendingProducts();
  if(id==="products"||id==="home")renderProducts();
 };
 window.sendOTP=async function(){
@@ -215,6 +245,99 @@ window.signup=async function(){
  }catch(e){status.innerText=e.message;}
 };
 
+window.sellerSignup = async function() {
+ };
+  const name = document.getElementById("sellerName").value.trim();
+  const email = document.getElementById("sellerEmail").value.trim();
+  const phone = document.getElementById("sellerPhone").value.trim();
+  const password = document.getElementById("sellerPassword").value;
+  const status = document.getElementById("sellerStatus");
+
+  if (!name || !email || !/^[6-9]\d{9}$/.test(phone) || password.length < 6) {
+    status.innerText = "नाम, सही Gmail, 10 अंकों का मोबाइल और 6 अक्षर का पासवर्ड भरें।";
+    return;
+  }
+
+  try {
+    status.innerText = "अकाउंट बनाया जा रहा है...";
+
+    const result = await createUserWithEmailAndPassword(auth, email, password);
+
+    await updateProfile(result.user, { displayName: name });
+
+    await setDoc(doc(db, "users", result.user.uid), {
+      name: name,
+      email: email,
+      phone: phone,
+      role: "seller",
+      status: "active",
+      createdAt: serverTimestamp()
+    });
+
+    status.innerText = "दुकानदार अकाउंट बन गया! अब आप सामान जोड़ सकते हैं।";
+
+  } catch (e) {
+    status.innerText = "त्रुटि: " + e.message;
+  }
+};
+ window.loadPendingProducts = async function() {
+  const box = document.getElementById("pendingProducts");
+
+  if (!currentUser || currentUser.email !== ADMIN_EMAIL) {
+    box.innerText = "एडमिन अकाउंट से लॉगिन करें।";
+    return;
+  }
+
+  try {
+    const q = query(
+      collection(db, "products"),
+      where("status", "==", "pending")
+    );
+
+    const snap = await getDocs(q);
+
+    if (snap.empty) {
+      box.innerText = "अभी कोई नया सामान मंजूरी के लिए नहीं आया है।";
+      return;
+    }
+
+    box.innerHTML = "";
+
+    snap.forEach((item) => {
+      const p = item.data();
+
+      box.innerHTML += `
+        <div class="panel">
+          <h3>${p.name}</h3>
+          <p>कीमत: ₹${p.price}</p>
+          <p>${p.desc || ""}</p>
+          <button class="action" onclick="approveProduct('${item.id}')">मंजूर करें</button>
+          <button class="action" onclick="rejectProduct('${item.id}')">रिजेक्ट करें</button>
+        </div>
+      `;
+    });
+
+  } catch (e) {
+    box.innerText = "त्रुटि: " + e.message;
+  }
+};
+
+window.approveProduct = async function(id) {
+  await updateDoc(doc(db, "products", id), {
+    status: "approved"
+  });
+  alert("सामान मंजूर हो गया!");
+  loadPendingProducts();
+  loadProducts();
+};
+
+window.rejectProduct = async function(id) {
+  await updateDoc(doc(db, "products", id), {
+    status: "rejected"
+  });
+  alert("सामान रिजेक्ट हो गया!");
+  loadPendingProducts();
+};
 window.login=async function(){
  const email=document.getElementById("customerEmail").value.trim();
  const password=document.getElementById("customerPassword").value;
@@ -241,13 +364,19 @@ onAuthStateChanged(auth,user=>{
 
 async function loadProducts(){
  try{
-  const snap=await getDocs(collection(db,"products"));
+  const q=query(
+   collection(db,"products"),
+   where("status","==","approved")
+  );
+  const snap=await getDocs(q);
   products=snap.docs.map(d=>({id:d.id,...d.data()}));
   renderProducts();
  }catch(e){
-  console.error(e);
+  console.error("सामान लोड नहीं हुआ:",e);
  }
 }
+ 
+
 
 window.renderProducts=function(){
  const search=(document.getElementById("search")?.value||
@@ -378,7 +507,15 @@ window.addProduct=async function(){
   return;
  }
  try{
-  await addDoc(collection(db,"products"),{name,price,image,desc});
+  await addDoc(collection(db,"products"),{
+  name,
+  price,
+  image,
+  desc,
+  sellerId: currentUser.uid,
+  status: "approved",
+  createdAt: serverTimestamp()
+});
   document.getElementById("adminStatus").innerText="सामान जुड़ गया!";
   loadProducts();
  }catch(e){
